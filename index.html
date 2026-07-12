@@ -281,17 +281,18 @@
 </div>
 
 <script>
-  const DEFAULT_COUNT = 7;
+  const DEFAULT_NAMES = ['zakky', 'Inakazu', 'Nozawa', 'amino', 'hikki', 'siva', 'syojiro'];
   const nameGrid = document.getElementById('nameGrid');
   const inputs = [];
-  for(let i=1;i<=DEFAULT_COUNT;i++){
+  DEFAULT_NAMES.forEach((name, i) => {
     const inp = document.createElement('input');
     inp.type = 'text';
-    inp.placeholder = '発表者' + i;
+    inp.value = name;
+    inp.placeholder = '発表者' + (i+1);
     inp.maxLength = 20;
     nameGrid.appendChild(inp);
     inputs.push(inp);
-  }
+  });
 
   const drumGroup = document.getElementById('drumGroup');
   const handle = document.getElementById('handle');
