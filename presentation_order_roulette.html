@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>発表順ルーレット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F3ECDA;
+    --paper-dark: #E7DCC0;
+    --wood: #3E2A1D;
+    --wood-light: #5C4130;
+    --red: #B8382B;
+    --red-dark: #8F2A21;
+    --gold: #D3A038;
+    --gold-light: #EAC873;
+    --ink: #2A2018;
+    --ink-soft: #6B5C4B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(184,56,43,0.06), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(211,160,56,0.10), transparent 40%),
+      var(--paper);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    color:var(--ink);
+    padding:28px 16px;
+  }
+  .card{
+    width:100%;
+    max-width:460px;
+    background:var(--paper);
+    border:1px solid rgba(42,32,24,0.12);
+    border-radius:18px;
+    box-shadow:0 2px 0 rgba(42,32,24,0.06), 0 20px 40px -20px rgba(42,32,24,0.35);
+    overflow:hidden;
+  }
+  .banner{
+    background:
+      repeating-linear-gradient(135deg, var(--red) 0 18px, var(--red-dark) 18px 36px);
+    height:10px;
+  }
+  .head{
+    padding:26px 28px 6px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.28em;
+    color:var(--red-dark);
+    font-weight:700;
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:"Shippori Mincho", serif;
+    font-weight:800;
+    font-size:28px;
+    margin:0 0 4px;
+    letter-spacing:.02em;
+  }
+  .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+  details{
+    margin:0 28px 18px;
+    background:var(--paper-dark);
+    border-radius:10px;
+    padding:10px 14px;
+    border:1px solid rgba(42,32,24,0.08);
+  }
+  summary{
+    cursor:pointer;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--wood);
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary:before{content:"✎";font-size:11px;}
+  .name-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:12px;
+  }
+  .name-grid input{
+    width:100%;
+    font-family:inherit;
+    font-size:13px;
+    padding:7px 9px;
+    border:1px solid rgba(42,32,24,0.18);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .name-grid input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:6px 28px 8px;
+  }
+  svg{display:block;}
+
+  #drumGroup{
+    transform-origin:150px 150px;
+  }
+  #drumGroup.spinning{
+    animation:drumSpin 1.9s cubic-bezier(.2,.7,.2,1) 1;
+  }
+  @keyframes drumSpin{
+    0%{transform:rotate(0deg);}
+    55%{transform:rotate(1060deg);}
+    80%{transform:rotate(1015deg);}
+    100%{transform:rotate(1044deg);}
+  }
+  #handle.spinning{
+    animation:handleSpin 1.9s cubic-bezier(.2,.7,.2,1) 1;
+    transform-origin:262px 150px;
+  }
+  @keyframes handleSpin{
+    0%{transform:rotate(0deg);}
+    55%{transform:rotate(-760deg);}
+    100%{transform:rotate(-720deg);}
+  }
+
+  .spin-btn{
+    margin-top:10px;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-weight:900;
+    font-size:16px;
+    letter-spacing:.05em;
+    color:#fff;
+    background:linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    border:2px solid var(--gold);
+    border-radius:999px;
+    padding:13px 40px;
+    cursor:pointer;
+    box-shadow:0 6px 0 rgba(143,42,33,0.5), 0 10px 18px -8px rgba(143,42,33,0.6);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .spin-btn:active{transform:translateY(3px); box-shadow:0 3px 0 rgba(143,42,33,0.5);}
+  .spin-btn:disabled{opacity:.55; cursor:default;}
+  .spin-btn:focus-visible{outline:3px solid var(--gold-light); outline-offset:3px;}
+
+  .results{
+    padding:10px 28px 30px;
+    min-height:14px;
+  }
+  .results-title{
+    font-size:11px;
+    letter-spacing:.22em;
+    color:var(--ink-soft);
+    font-weight:700;
+    text-align:center;
+    margin:14px 0 12px;
+    display:none;
+  }
+  .results.has-items .results-title{display:block;}
+  .row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#fff;
+    border:1px solid rgba(42,32,24,0.1);
+    border-radius:10px;
+    padding:10px 14px;
+    margin-bottom:8px;
+    opacity:0;
+    animation:dropIn .5s cubic-bezier(.2,.8,.3,1.2) forwards;
+  }
+  .row.first{
+    border-color:var(--gold);
+    background:linear-gradient(90deg, rgba(211,160,56,0.14), #fff 55%);
+  }
+  @keyframes dropIn{
+    0%{transform:translateY(-14px) scale(.9); opacity:0;}
+    65%{transform:translateY(3px) scale(1.03); opacity:1;}
+    100%{transform:translateY(0) scale(1); opacity:1;}
+  }
+  .badge{
+    flex:0 0 auto;
+    width:30px;height:30px;
+    border-radius:50%;
+    background:var(--wood);
+    color:var(--gold-light);
+    font-weight:900;
+    font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .row.first .badge{background:var(--red); color:#fff;}
+  .row .name{
+    font-weight:700;
+    font-size:15px;
+    flex:1;
+  }
+  .row .tag{
+    font-size:10.5px;
+    color:var(--red-dark);
+    font-weight:700;
+    letter-spacing:.05em;
+  }
+  .hint{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin:2px 0 0;
+  }
+  @media (prefers-reduced-motion: reduce){
+    #drumGroup.spinning, #handle.spinning, .row{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="banner"></div>
+  <div class="head">
+    <p class="eyebrow">SPEAKING ORDER LOTTERY</p>
+    <h1>発表順ルーレット</h1>
+    <p class="sub">ハンドルを回して、7人の発表順を一気に決めます</p>
+  </div>
+
+  <details id="editor">
+    <summary>発表者の名前を編集する（任意）</summary>
+    <div class="name-grid" id="nameGrid"></div>
+  </details>
+
+  <div class="stage">
+    <svg width="300" height="230" viewBox="0 0 320 230">
+      <ellipse cx="150" cy="205" rx="90" ry="10" fill="#2A2018" opacity="0.08"/>
+      <!-- stand -->
+      <rect x="130" y="175" width="40" height="30" rx="4" fill="#5C4130"/>
+      <rect x="105" y="200" width="90" height="10" rx="3" fill="#3E2A1D"/>
+      <g id="drumGroup">
+        <circle cx="150" cy="150" r="70" fill="#B8382B"/>
+        <circle cx="150" cy="150" r="70" fill="none" stroke="#8F2A21" stroke-width="4"/>
+        <g stroke="#EAC873" stroke-width="6" opacity="0.9">
+          <line x1="150" y1="80" x2="150" y2="220"/>
+          <line x1="80" y1="150" x2="220" y2="150"/>
+          <line x1="100" y1="100" x2="200" y2="200"/>
+          <line x1="200" y1="100" x2="100" y2="200"/>
+        </g>
+        <circle cx="150" cy="150" r="70" fill="none" stroke="#3E2A1D" stroke-width="6"/>
+        <circle cx="150" cy="150" r="30" fill="#F3ECDA" stroke="#3E2A1D" stroke-width="4"/>
+        <circle cx="138" cy="140" r="5" fill="#D3A038"/>
+        <circle cx="162" cy="152" r="5" fill="#B8382B"/>
+        <circle cx="145" cy="162" r="5" fill="#5C4130"/>
+      </g>
+      <!-- crank -->
+      <g id="handle">
+        <circle cx="262" cy="150" r="6" fill="#3E2A1D"/>
+        <rect x="222" y="147" width="42" height="6" rx="3" fill="#3E2A1D"/>
+        <circle cx="222" cy="150" r="9" fill="#5C4130"/>
+      </g>
+      <rect x="120" y="150" width="60" height="4" fill="#3E2A1D" opacity="0"/>
+    </svg>
+
+    <button class="spin-btn" id="spinBtn">ガラポンを回す</button>
+    <p class="hint" id="hint">まだ結果はありません</p>
+  </div>
+
+  <div class="results" id="results">
+    <p class="results-title">決定した発表順</p>
+    <div id="rows"></div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_COUNT = 7;
+  const nameGrid = document.getElementById('nameGrid');
+  const inputs = [];
+  for(let i=1;i<=DEFAULT_COUNT;i++){
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = '発表者' + i;
+    inp.maxLength = 20;
+    nameGrid.appendChild(inp);
+    inputs.push(inp);
+  }
+
+  const drumGroup = document.getElementById('drumGroup');
+  const handle = document.getElementById('handle');
+  const spinBtn = document.getElementById('spinBtn');
+  const rowsEl = document.getElementById('rows');
+  const resultsEl = document.getElementById('results');
+  const hintEl = document.getElementById('hint');
+
+  function currentNames(){
+    return inputs.map((inp, i) => inp.value.trim() || ('発表者' + (i+1)));
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  let spinning = false;
+
+  spinBtn.addEventListener('click', () => {
+    if(spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    hintEl.textContent = '回転中…';
+    rowsEl.innerHTML = '';
+    resultsEl.classList.remove('has-items');
+
+    drumGroup.classList.remove('spinning');
+    handle.classList.remove('spinning');
+    // restart animation
+    void drumGroup.offsetWidth;
+    drumGroup.classList.add('spinning');
+    handle.classList.add('spinning');
+
+    setTimeout(() => {
+      const order = shuffle(currentNames());
+      resultsEl.classList.add('has-items');
+      order.forEach((name, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row' + (idx === 0 ? ' first' : '');
+        row.style.animationDelay = (idx * 0.22) + 's';
+        row.innerHTML =
+          '<div class="badge">' + (idx+1) + '</div>' +
+          '<div class="name">' + name.replace(/</g,'&lt;') + '</div>' +
+          (idx === 0 ? '<div class="tag">トップバッター</div>' : '');
+        rowsEl.appendChild(row);
+      });
+      hintEl.textContent = 'この順番で発表してください';
+      spinBtn.textContent = 'もう一度回す';
+      spinBtn.disabled = false;
+      spinning = false;
+    }, 1900);
+  });
+</script>
+</body>
+</html>
